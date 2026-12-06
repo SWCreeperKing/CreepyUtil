@@ -67,5 +67,5 @@ public class RandomContext(string randomRef)
         => $"{randomRef}.choices({list}, weights={weights}, cum_weights={cumulativeWeights}, k={k})";
 
     public string ConvertStringArrayToString(string[] list, bool stringify)
-        => $"[{string.Join(", ", stringify ? list : list.Select(s => $"\"{s}\""))}]";
+        => $"[{string.Join(", ", stringify ? list.Select(s => $"\"{s}\"") : list)}]";
 }

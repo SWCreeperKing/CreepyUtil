@@ -188,9 +188,8 @@ public class CreateItemsMethodFactory(WorldFactory worldFactory)
     public CreateItemsMethodFactory FillRemainingWith(string collection) => AddCode(Raw_FillRemainingWith(collection));
 
     public ForLoopFactory Raw_FillRemainingWith(string collection)
-        => new ForLoopFactory("_", "range(world.location_count)").AddCode(
-            $"pool.append(world.create_item(world.random.choice({collection})))"
-        );
+        => new ForLoopFactory("_", "range(world.location_count)")
+           .AddCode($"pool.append(world.create_item({Random.Choice(collection)}))");
 
 
     public CreateItemsMethodFactory CreateItemForLoop(string collection, string forVariable = "item",
