@@ -36,7 +36,7 @@ public class RegionFactory(WorldFactory worldFactory)
     private List<LocationData> AddedLocations = [];
     private List<EventLocationData> AddedEventLocations = [];
 
-    public string[] StoredRegions => Regions.Keys.ToArray();
+    public string[] StoredRegions => [.. Regions.Keys];
     public RegionData[] StoredRegionData => [.. RegionDatas];
     public LocationData[] StoredLocationData => [.. AddedLocations];
     public EventLocationData[] StoredEventLocationData => [.. AddedEventLocations];
@@ -319,6 +319,8 @@ public class RegionFactory(WorldFactory worldFactory)
 public readonly struct RegionData(string from, string to, string rule = "", string name = "",
     bool isConnectionCrucial = false)
 {
+    public readonly string RawFrom = from;
+    public readonly string RawTo = to;
     public readonly string From = from.Surround('"');
     public readonly string To = to.Surround('"');
     public readonly string Rule = rule;
@@ -332,6 +334,10 @@ public readonly struct RegionData(string from, string to, string rule = "", stri
 public readonly struct EventLocationData(string region, string locationName, string lockedItemName,
     string inheritLocationRule = "", bool isLocCrucial = false)
 {
+    public readonly string RawRegion = region;
+    public readonly string RawLocationName = locationName;
+    public readonly string RawInheritLocationRule = inheritLocationRule;
+    public readonly string RawItemName = lockedItemName;
     public readonly string Region = region.Surround('"');
     public readonly string LocationName = locationName.Surround('"');
     public readonly string InheritLocationRule = inheritLocationRule.Surround('"');
@@ -346,6 +352,8 @@ public readonly struct LocationData(string region, string locationName, bool isL
     RegionFactory.LocationProgressType locationProgress = RegionFactory.LocationProgressType.Default,
     bool isLocalFill = true)
 {
+    public readonly string RawRegion = region;
+    public readonly string RawLocationName = locationName;
     public readonly string Region = region.Surround('"');
     public readonly string LocationName = locationName.Surround('"');
     public readonly RegionFactory.LocationProgressType LocationProgress = locationProgress;

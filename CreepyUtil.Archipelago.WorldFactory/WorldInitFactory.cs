@@ -102,7 +102,7 @@ public class WorldInitFactory(WorldFactory worldFactory,
                         .AddCode("super().__init__(multiworld, player)")
                         .AddCode("self.location_count = 0")
                         .AddCode("self.local_location_count = 0");
-        
+
         action?.Invoke(InitFunction);
         return this;
     }
@@ -111,7 +111,7 @@ public class WorldInitFactory(WorldFactory worldFactory,
         bool createOptionsIsElse = false)
     {
         var wasNull = GenerateEarly is null;
-        GenerateEarly ??= new GenerateEarlyMethodFactory()
+        GenerateEarly ??= new GenerateEarlyMethodFactory(WorldFactory)
                          .AddParam("self")
                          .AddCode("options = self.options");
 
@@ -195,7 +195,7 @@ public class WorldInitFactory(WorldFactory worldFactory,
         Action<FillSlotDataMethodFactory>? action = null, bool stringify = true,
         bool addOptionsToSlotData = true)
     {
-        FillSlotData ??= new FillSlotDataMethodFactory().AddParam("self");
+        FillSlotData ??= new FillSlotDataMethodFactory(WorldFactory).AddParam("self");
         action?.Invoke(FillSlotData);
 
         Dictionary<string, string> finalData = [];
@@ -240,7 +240,7 @@ public class WorldInitFactory(WorldFactory worldFactory,
 
     public WorldInitFactory UseGenerateOutput(Action<GenerateOutputMethodFactory>? action = null)
     {
-        GenerateOutput ??= new GenerateOutputMethodFactory()
+        GenerateOutput ??= new GenerateOutputMethodFactory(WorldFactory)
            .AddParams("self", "output_directory: str");
         action?.Invoke(GenerateOutput);
         return this;
@@ -303,11 +303,12 @@ public class WorldInitFactory(WorldFactory worldFactory,
             );
         }
 
-        if (WorldFactory.LocalFill) UseInitFunction(method => method.AddCode(new Variable("self.local_fill_loc", "[]")));
+        if (WorldFactory.LocalFill)
+            UseInitFunction(method => method.AddCode(new Variable("self.local_fill_loc", "[]")));
         else UseInitFunction();
         UseCreateRegions();
         AddCreateItems();
-        
+
         WorldClass
            .AddMethods(
                 InitFunction, GenerateEarly, CreateRegions, CreateItem, CreateItems, SetRules, PreFill, FillSlotData,
@@ -337,7 +338,8 @@ public class UtCodeBlockFactory : TCodeBlockFactory<UtCodeBlockFactory>
           .AddNewLine();
 }
 
-public class GenerateEarlyMethodFactory() : MethodFactoryType<GenerateEarlyMethodFactory>("generate_early")
+public class GenerateEarlyMethodFactory(WorldFactory worldFactory)
+    : MethodFactoryContext<GenerateEarlyMethodFactory>(worldFactory, "self.random", "generate_early")
 {
     public GenerateEarlyMethodFactory CreatePushPrecollected(string itemName, string condition = "",
         bool stringify = true) => AddCode(Raw_CreatePushPrecollected(itemName, condition, stringify));
@@ -352,10 +354,9 @@ public class GenerateEarlyMethodFactory() : MethodFactoryType<GenerateEarlyMetho
     }
 }
 
-public class SetRulesMethodFactory(WorldFactory worldFactory) : MethodFactoryType<SetRulesMethodFactory>("set_rules")
+public class SetRulesMethodFactory(WorldFactory worldFactory)
+    : MethodFactoryContext<SetRulesMethodFactory>(worldFactory, "self.random", "set_rules")
 {
-    public WorldFactory WorldFactory = worldFactory;
-
     public SetRulesMethodFactory CreateGoalCondition(string stateLambda)
         => AddCode(Raw_CreateGoalCondition(stateLambda));
 
@@ -369,17 +370,16 @@ public class SetRulesMethodFactory(WorldFactory worldFactory) : MethodFactoryTyp
         => $"self.multiworld.completion_condition[self.player] = lambda state: {WorldFactory.GetRuleFactory().GenerateCompiledRule(rule)}";
 }
 
-public class PreFillMethodFactory(WorldFactory worldFactory) : MethodFactoryType<PreFillMethodFactory>("pre_fill")
+public class PreFillMethodFactory(WorldFactory worldFactory)
+    : MethodFactoryContext<PreFillMethodFactory>(worldFactory, "self.random", "pre_fill")
 {
-    public WorldFactory WorldFactory = worldFactory;
-
     public PreFillMethodFactory CreateLocalFill() => AddCode(Raw_CreateLocalFill());
 
     public CodeBlockFactory Raw_CreateLocalFill()
     {
         return !WorldFactory.LocalFill ? ""
             : $"""
-               self.random.shuffle(self.local_fill_loc)
+               {Random.Shuffle("self.local_fill_loc")}
                for _ in range(self.local_location_count):
                    if len(self.local_fill_loc) == 0:
                        raise OptionError(
@@ -394,7 +394,8 @@ public class PreFillMethodFactory(WorldFactory worldFactory) : MethodFactoryType
     }
 }
 
-public class FillSlotDataMethodFactory() : MethodFactoryType<FillSlotDataMethodFactory>("fill_slot_data")
+public class FillSlotDataMethodFactory(WorldFactory worldFactory)
+    : MethodFactoryContext<FillSlotDataMethodFactory>(worldFactory, "self.random", "fill_slot_data")
 {
     public FillSlotDataMethodFactory CreateUniqueId(string variableName = "shuffled", string extra = "")
         => AddCode(Raw_CreateUniqueId(variableName, extra));
@@ -402,26 +403,24 @@ public class FillSlotDataMethodFactory() : MethodFactoryType<FillSlotDataMethodF
     public CodeBlockFactory Raw_CreateUniqueId(string variableName = "shuffled", string extra = "")
         => new CodeBlockFactory()
           .AddCode($"characters = [char for char in f\"{extra}{{self.multiworld.seed}}{{self.player_name}}\"]")
-          .AddCode("self.random.shuffle(characters)")
+          .AddCode(Random.Shuffle("characters"))
           .AddCode("shuffled = f\"ap_uuid_{''.join(characters).replace(\" \", \"_\")}\"")
           .GetText();
 
 }
 
-public class GenerateOutputMethodFactory() : MethodFactoryType<GenerateOutputMethodFactory>("generate_output")
+public class GenerateOutputMethodFactory(WorldFactory worldFactory)
+    : MethodFactoryContext<GenerateOutputMethodFactory>(worldFactory, "self.random", "generate_output")
 {
-    public GenerateOutputMethodFactory PumlGenCode(string variable = "self.gen_puml")
-    {
-        return AddCode(
-            $$"""
-              if {{variable}}: 
-                  from Utils import visualize_regions
-                  state = self.multiworld.get_all_state(False)
-                  state.update_reachable_regions(self.player)
-                  visualize_regions(self.get_region("Menu"), f"{self.player_name}_world.puml",
-                                    show_entrance_names=True,
-                                    regions_to_highlight=state.reachable_regions[self.player])
-              """
-        );
-    }
+    public GenerateOutputMethodFactory PumlGenCode(string variable = "self.gen_puml") => AddCode(
+        $$"""
+          if {{variable}}: 
+              from Utils import visualize_regions
+              state = self.multiworld.get_all_state(False)
+              state.update_reachable_regions(self.player)
+              visualize_regions(self.get_region("Menu"), f"{self.player_name}_world.puml",
+                                show_entrance_names=True,
+                                regions_to_highlight=state.reachable_regions[self.player])
+          """
+    );
 }

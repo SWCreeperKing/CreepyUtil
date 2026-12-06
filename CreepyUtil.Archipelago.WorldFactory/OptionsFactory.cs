@@ -120,16 +120,14 @@ public class OptionsFactory(WorldFactory worldFactory)
 }
 
 public class CreateOptionsMethodFactory(WorldFactory worldFactory)
-    : MethodFactoryType<CreateOptionsMethodFactory>("check_options")
+    : MethodFactoryContext<CreateOptionsMethodFactory>(worldFactory, "random", "check_options")
 {
-    public WorldFactory WorldFactory = worldFactory;
-
     public CreateOptionsMethodFactory CreateMinimalCatch() => AddCode(Raw_CreateMinimalCatch());
 
     public CodeBlockFactory Raw_CreateMinimalCatch() => new CodeBlockFactory().AddCode(
         $"""
          if options.accessibility == Accessibility.option_minimal:
-             print("{worldFactory.GameName} doesn't support accessibility minimal, defaulting accessibility to full")
+             print("{WorldFactory.GameName} doesn't support accessibility minimal, defaulting accessibility to full")
              options.accessibility = Accessibility(Accessibility.option_full)
          """
     );

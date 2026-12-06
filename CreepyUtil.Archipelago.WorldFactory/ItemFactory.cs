@@ -144,10 +144,8 @@ public class ItemFactory(WorldFactory worldFactory)
 }
 
 public class CreateItemsMethodFactory(WorldFactory worldFactory)
-    : MethodFactoryType<CreateItemsMethodFactory>("gen_create_items")
+    : MethodFactoryContext<CreateItemsMethodFactory>(worldFactory, "world.random", "gen_create_items")
 {
-    public WorldFactory WorldFactory = worldFactory;
-
     public CreateItemsMethodFactory CreateItem(string item, bool stringify = true, string amount = "1",
         bool removeFromPool = true)
         => AddCode(Raw_CreateItem(item, stringify, amount, removeFromPool));

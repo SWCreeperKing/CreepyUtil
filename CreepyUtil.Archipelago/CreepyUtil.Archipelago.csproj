@@ -31,6 +31,10 @@
         <Loddlenaut>$(SteamLibraryF)\Loddlenaut</Loddlenaut>
         <DinoBoneMuseum>$(SteamLibraryD)\DinoBones Tidy Up the Museum</DinoBoneMuseum>
         <ThiefSim1>$(SteamLibraryD)\Thief Simulator</ThiefSim1>
+        <ShelvePotions>$(SteamLibraryD)\Shelf the Potions!</ShelvePotions>
+        <WandNOrder>$(SteamLibraryD)\WandAndOrder</WandNOrder>
+        <ChaosMarket>$(SteamLibraryD)\ChaosMarket</ChaosMarket>
+        <Pilo>$(SteamLibraryD)\Pilo</Pilo>
     </PropertyGroup>
 
     <ItemGroup>
@@ -104,6 +108,18 @@
         
         <Copy SourceFiles="$(ProjectBin)\Debug\net472/BundledApClient.dll" DestinationFolder="$(ThiefSim1)\mod dev\Thiefipelago\Thiefipelago\Lib"/>
         <Copy SourceFiles="$(ProjectBin)\Debug\net472/BundledApClient.dll" DestinationFolder="$(ThiefSim1)\UserLibs"/>
+        
+        <Copy SourceFiles="$(ProjectBin)\Debug\net472/BundledApClient.dll" DestinationFolder="$(ShelvePotions)\mod dev\Potionpelago\Potionpelago\Lib"/>
+        <Copy SourceFiles="$(ProjectBin)\Debug\net472/BundledApClient.dll" DestinationFolder="$(ShelvePotions)\UserLibs"/>
+        
+        <Copy SourceFiles="$(ProjectBin)\Debug\net472/BundledApClient.dll" DestinationFolder="$(WandNOrder)\mod dev\WandNPelago\WandNPelago\Lib"/>
+        <Copy SourceFiles="$(ProjectBin)\Debug\net472/BundledApClient.dll" DestinationFolder="$(WandNOrder)\UserLibs"/>
+        
+        <Copy SourceFiles="$(ProjectBin)\Debug\net472/BundledApClient.dll" DestinationFolder="$(ChaosMarket)\mod dev\Marketpelago\Marketpelago\Lib"/>
+        <Copy SourceFiles="$(ProjectBin)\Debug\net472/BundledApClient.dll" DestinationFolder="$(ChaosMarket)\UserLibs"/>
+        
+        <Copy SourceFiles="$(ProjectBin)\Debug\net472/BundledApClient.dll" DestinationFolder="$(Pilo)\mod dev\Pilopelago\Pilopelago\Lib"/>
+        <Copy SourceFiles="$(ProjectBin)\Debug\net472/BundledApClient.dll" DestinationFolder="$(Pilo)\UserLibs"/>
     </Target>
 
     <Target Name="AfterBuildNetStandard2" AfterTargets="Build" Condition="'$(TargetFramework)' == 'netstandard2.0'">
