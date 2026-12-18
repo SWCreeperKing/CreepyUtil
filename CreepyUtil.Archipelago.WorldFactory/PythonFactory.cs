@@ -226,10 +226,10 @@ public class ForLoopFactory(string variable, string collection) : TCodeBlockFact
 
 public class IfFactory(string condition) : TCodeBlockFactory<IfFactory>
 {
-    private List<CodeBlockFactory> ElIfs = [];
+    private List<ElifFactory> ElIfs = [];
     private CodeBlockFactory? Else;
 
-    public IfFactory AddElseIf(CodeBlockFactory factory)
+    public IfFactory AddElseIf(ElifFactory factory)
     {
         ElIfs.Add(factory);
         return this;
@@ -248,17 +248,23 @@ public class IfFactory(string condition) : TCodeBlockFactory<IfFactory>
 
         sb.Append(indent).Append("if ").Append(condition).Append(":\n").Append(GetBlock(indentLevel + 1));
 
-        foreach (var elIfBlock in ElIfs)
-        {
-            sb.Append('\n').Append('\t'.Repeat(indentLevel)).Append("elif ").Append(condition).Append(":\n")
-              .Append(elIfBlock.GetBlock(indentLevel + 1));
-        }
+        foreach (var elIfBlock in ElIfs) sb.Append('\n').Append(elIfBlock.GetText(indentLevel));
 
-        if (Else is not null)
-        {
-            sb.Append('\n').Append(indent).Append("else:\n").Append(Else.GetText(indentLevel + 1));
-        }
+        if (Else is not null) sb.Append('\n').Append(indent).Append("else:\n").Append(Else.GetText(indentLevel + 1));
 
+        return sb.ToString();
+    }
+
+    public override string GetText(int indentLevel = 0) => GetIf(indentLevel);
+}
+
+public class ElifFactory(string condition) : TCodeBlockFactory<ElifFactory>
+{
+    public string GetIf(int indentLevel = 0)
+    {
+        StringBuilder sb = new();
+        sb.Append('\t'.Repeat(indentLevel)).Append("elif ").Append(condition).Append(":\n")
+          .Append(GetBlock(indentLevel + 1));
         return sb.ToString();
     }
 
