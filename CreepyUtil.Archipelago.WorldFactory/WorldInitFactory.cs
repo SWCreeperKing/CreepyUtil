@@ -373,24 +373,40 @@ public class SetRulesMethodFactory(WorldFactory worldFactory)
 public class PreFillMethodFactory(WorldFactory worldFactory)
     : MethodFactoryContext<PreFillMethodFactory>(worldFactory, "self.random", "pre_fill")
 {
-    public PreFillMethodFactory CreateLocalFill() => AddCode(Raw_CreateLocalFill());
+    /// <inheritdoc cref="Raw_CreateLocalFill"/>
+    public PreFillMethodFactory CreateLocalFill(bool placeFillerOrExclude = true)
+        => AddCode(Raw_CreateLocalFill(placeFillerOrExclude));
 
-    public CodeBlockFactory Raw_CreateLocalFill()
+    /// <param name="placeFillerOrExclude">true = filler, false = exclude</param>
+    public CodeBlockFactory Raw_CreateLocalFill(bool placeFillerOrExclude = true)
     {
-        return !WorldFactory.LocalFill ? ""
-            : $"""
-               {Random.Shuffle("self.local_fill_loc")}
-               for _ in range(self.local_location_count):
-                   if len(self.local_fill_loc) == 0:
-                       raise OptionError(
-                           "ㄟ( ▔, ▔ )ㄏ blame other games for touching my speget (aka. other worlds are stealing {WorldFactory.GameName}'s prefill locations)\nbug the developers of the other worlds because they shouldn't be interfering with other worlds like this")
-                   
-                   location = self.local_fill_loc.pop()
-                   try:
-                       location.place_locked_item(self.create_item(self.get_filler_item_name()))
-                   except:
-                       pass
-               """;
+        if (!WorldFactory.LocalFill) return "";
+        return new CodeBlockFactory()
+              .AddCode(Random.Shuffle("self.local_fill_loc"))
+              .AddCode(
+                   new ForLoopFactory("_", "range(sel.local_location_count)")
+                      .AddCode(
+                           new IfFactory("len(self.local_fill_loc) == 0")
+                              .Throw(
+                                   "OptionError",
+                                   $"ㄟ( ▔, ▔ )ㄏ blame other games for touching my speget (aka. other worlds are stealing {WorldFactory.GameName}'s prefill locations)\nbug the developers of the other worlds because they shouldn't be interfering with other worlds like this"
+                               )
+                       )
+                      .AddCode(new Variable("location", "self.local_fill_loc.pop()"))
+                      .AddCode(
+                           new IfFactory("location.progress_type is not LocationProgressType.DEFAULT")
+                              .AddCode("continue")
+                       )
+                      .AddCode(
+                           new TryCatchFactory()
+                              .AddCode(
+                                   placeFillerOrExclude
+                                       ? "location.place_locked_item(self.create_item(self.get_filler_item_name()))"
+                                       : "location.progress_type = LocationProgressType.EXCLUDED"
+                               )
+                              .AddException("pass")
+                       )
+               );
     }
 }
 

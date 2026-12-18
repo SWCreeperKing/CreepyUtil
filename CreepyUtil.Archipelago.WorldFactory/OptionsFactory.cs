@@ -131,6 +131,13 @@ public class CreateOptionsMethodFactory(WorldFactory worldFactory)
              options.accessibility = Accessibility(Accessibility.option_full)
          """
     );
+
+
+    public CreateOptionsMethodFactory RaiseYamlError(string msg, bool stringify = true)
+        => AddCode(Raw_RaiseYamlError(msg, stringify));
+
+    public string Raw_RaiseYamlError(string msg, bool stringify = true)
+        => $"raise_yaml_error(world.player, {msg.ToStringify(stringify)})";
 }
 
 public class OptionSet(string[] def, string[] collection) : IOptionType

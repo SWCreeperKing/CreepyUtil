@@ -226,10 +226,10 @@ public class ForLoopFactory(string variable, string collection) : TCodeBlockFact
 
 public class IfFactory(string condition) : TCodeBlockFactory<IfFactory>
 {
-    private List<ElifFactory> ElIfs = [];
+    private List<CodeBlockFactory> ElIfs = [];
     private CodeBlockFactory? Else;
 
-    public IfFactory AddElseIf(ElifFactory factory)
+    public IfFactory AddElseIf(CodeBlockFactory factory)
     {
         ElIfs.Add(factory);
         return this;
@@ -248,26 +248,17 @@ public class IfFactory(string condition) : TCodeBlockFactory<IfFactory>
 
         sb.Append(indent).Append("if ").Append(condition).Append(":\n").Append(GetBlock(indentLevel + 1));
 
-        foreach (var elIfBlock in ElIfs) { sb.Append('\n').Append(elIfBlock.GetText(indentLevel)); }
+        foreach (var elIfBlock in ElIfs)
+        {
+            sb.Append('\n').Append('\t'.Repeat(indentLevel)).Append("elif ").Append(condition).Append(":\n")
+              .Append(elIfBlock.GetBlock(indentLevel + 1));
+        }
 
         if (Else is not null)
         {
             sb.Append('\n').Append(indent).Append("else:\n").Append(Else.GetText(indentLevel + 1));
         }
 
-        return sb.ToString();
-    }
-
-    public override string GetText(int indentLevel = 0) => GetIf(indentLevel);
-}
-
-public class ElifFactory(string condition) : TCodeBlockFactory<ElifFactory>
-{
-    public string GetIf(int indentLevel = 0)
-    {
-        StringBuilder sb = new();
-        sb.Append('\t'.Repeat(indentLevel)).Append("elif ").Append(condition).Append(":\n")
-          .Append(GetBlock(indentLevel + 1));
         return sb.ToString();
     }
 
@@ -311,6 +302,61 @@ public class MatchFactory(string switchStatement) : TCodeBlockFactory<MatchFacto
     public override string GetText(int indentLevel = 0) => GetMatch(indentLevel);
 }
 
+public class TryCatchFactory : TCodeBlockFactory<TryCatchFactory>
+{
+    private List<(string, CodeBlockFactory)> Excepts = [];
+    private CodeBlockFactory? Else;
+    private CodeBlockFactory? Finally;
+
+    public TryCatchFactory AddException(CodeBlockFactory factory, string exception = "")
+    {
+        Excepts.Add((exception, factory));
+        return this;
+    }
+
+    public TryCatchFactory SetElse(CodeBlockFactory factory)
+    {
+        Else = factory;
+        return this;
+    }
+
+    public TryCatchFactory SetFinally(CodeBlockFactory factory)
+    {
+        Finally = factory;
+        return this;
+    }
+
+    public string GetTryCatch(int indentLevel = 0)
+    {
+        if (Excepts.Count == 0) throw new ArgumentException("Try/Catch missing Except Block");
+
+        StringBuilder sb = new();
+        var indent = '\t'.Repeat(indentLevel);
+
+        sb.Append(indent).Append("try:\n").Append(GetBlock(indentLevel + 1)).Append('\n');
+
+        foreach (var (exception, block) in Excepts)
+        {
+            sb.Append(exception is "" ? "except:\n" : $"except {exception}:\n").Append(block.GetBlock(indentLevel + 1))
+              .Append('\n');
+        }
+
+        if (Else is not null)
+        {
+            sb.Append('\n').Append(indent).Append("else:\n").Append(Else.GetText(indentLevel + 1));
+        }
+
+        if (Finally is not null)
+        {
+            sb.Append('\n').Append(indent).Append("finally:\n").Append(Finally.GetText(indentLevel + 1));
+        }
+
+        return sb.ToString();
+    }
+
+    public override string GetText(int indentLevel = 0) => GetTryCatch(indentLevel);
+}
+
 public class CodeBlockFactory : TCodeBlockFactory<CodeBlockFactory>
 {
     public static implicit operator CodeBlockFactory(string code) => new CodeBlockFactory().AddCode(code);
@@ -349,6 +395,12 @@ public class TCodeBlockFactory<T> : IPythonObject where T : TCodeBlockFactory<T>
     {
         foreach (var line in code) { AddCode(line); }
 
+        return (T)this;
+    }
+
+    public T Throw(string errorType, string errorInfo, bool stringify = true)
+    {
+        AddCode($"raise {errorType}({errorInfo.ToStringify(stringify)})");
         return (T)this;
     }
 
@@ -394,7 +446,7 @@ public class StringArrayMap(string name, Dictionary<string, string[]>? value = n
 public class StringArray(string name, IEnumerable<string>? value = null, string type = "", bool stringify = true)
     : ListedVariable<string>(name, value, type)
 {
-    public override string ParseValue(string value) => stringify ? value.Surround('"') : value;
+    public override string ParseValue(string value) => value.ToStringify(stringify);
 }
 
 public class StringDoubleArray(string name, IEnumerable<IEnumerable<string>>? value = null, string type = "")
