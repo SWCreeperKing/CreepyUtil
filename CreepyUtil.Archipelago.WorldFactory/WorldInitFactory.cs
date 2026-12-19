@@ -384,12 +384,12 @@ public class PreFillMethodFactory(WorldFactory worldFactory)
         return new CodeBlockFactory()
               .AddCode(Random.Shuffle("self.local_fill_loc"))
               .AddCode(
-                   new ForLoopFactory("_", "range(sel.local_location_count)")
+                   new ForLoopFactory("_", "range(self.local_location_count)")
                       .AddCode(
                            new IfFactory("len(self.local_fill_loc) == 0")
                               .Throw(
                                    "OptionError",
-                                   $"ㄟ( ▔, ▔ )ㄏ blame other games for touching my speget (aka. other worlds are stealing {WorldFactory.GameName}'s prefill locations)\nbug the developers of the other worlds because they shouldn't be interfering with other worlds like this"
+                                   $"ㄟ( ▔, ▔ )ㄏ blame other games for touching my speget (aka. other worlds are stealing {WorldFactory.GameName}'s prefill locations)\\nbug the developers of the other worlds because they shouldn't be interfering with other worlds like this"
                                )
                        )
                       .AddCode(new Variable("location", "self.local_fill_loc.pop()"))
