@@ -40,7 +40,7 @@ public class RegionFactory(WorldFactory worldFactory)
     public RegionData[] StoredRegionData => [.. RegionDatas];
     public LocationData[] StoredLocationData => [.. AddedLocations];
     public EventLocationData[] StoredEventLocationData => [.. AddedEventLocations];
-    
+
     public RegionFactory AddRegion(string region, string condition = "")
     {
         Regions.Add(region, condition);
@@ -141,8 +141,7 @@ public class RegionFactory(WorldFactory worldFactory)
     }
 
     public RegionFactory AddLocationsFromList(string list, string getLocation = "location[0]",
-        string getRegion = "location[1]",
-        string condition = "", bool isLocalFillable = true, bool isCrucial = false)
+        string getRegion = "location[1]", string condition = "", bool isLocalFillable = true, bool isCrucial = false)
     {
         return AddIf(
             condition, new ForLoopFactory("location", list)
@@ -150,6 +149,21 @@ public class RegionFactory(WorldFactory worldFactory)
                     new IfFactory($"{getRegion} in region_map")
                        .AddCode(
                             $"make_location(world, {getLocation}, {getRegion}, region_map, rule_map, {isCrucial}, {isLocalFillable})"
+                        )
+                )
+        );
+    }
+
+    public RegionFactory AddLocationsFromList(string list, string localFillCondition,
+        string getLocation = "location[0]",
+        string getRegion = "location[1]", string condition = "", bool isCrucial = false)
+    {
+        return AddIf(
+            condition, new ForLoopFactory("location", list)
+               .AddCode(
+                    new IfFactory($"{getRegion} in region_map")
+                       .AddCode(
+                            $"make_location(world, {getLocation}, {getRegion}, region_map, rule_map, {isCrucial}, {localFillCondition})"
                         )
                 )
         );
@@ -350,7 +364,7 @@ public readonly struct EventLocationData(string region, string locationName, str
 
 public readonly struct LocationData(string region, string locationName, bool isLocCrucial = false,
     RegionFactory.LocationProgressType locationProgress = RegionFactory.LocationProgressType.Default,
-    bool isLocalFill = true)
+    string localFillCondition = "True")
 {
     public readonly string RawRegion = region;
     public readonly string RawLocationName = locationName;
@@ -358,8 +372,8 @@ public readonly struct LocationData(string region, string locationName, bool isL
     public readonly string LocationName = locationName.Surround('"');
     public readonly RegionFactory.LocationProgressType LocationProgress = locationProgress;
     public readonly bool IsLocationCrucial = isLocCrucial;
-    public readonly bool IsLocalFill = isLocalFill;
+    public readonly string LocalFillCondition = localFillCondition;
 
     public override string ToString()
-        => $"make_location(world, {LocationName}, {Region}, region_map, rule_map, {IsLocationCrucial}, {isLocalFill})";
+        => $"make_location(world, {LocationName}, {Region}, region_map, rule_map, {IsLocationCrucial}, {LocalFillCondition})";
 }
