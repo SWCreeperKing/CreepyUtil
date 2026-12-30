@@ -35,6 +35,7 @@
         <WandNOrder>$(SteamLibraryD)\WandAndOrder</WandNOrder>
         <ChaosMarket>$(SteamLibraryD)\ChaosMarket</ChaosMarket>
         <Pilo>$(SteamLibraryD)\Pilo</Pilo>
+        <Museologist>$(SteamLibraryD)\Museologist Tidy Up the Museum!</Museologist>
     </PropertyGroup>
 
     <ItemGroup>
@@ -120,6 +121,9 @@
         
         <Copy SourceFiles="$(ProjectBin)\Debug\net472/BundledApClient.dll" DestinationFolder="$(Pilo)\mod dev\Pilopelago\Pilopelago\Lib"/>
         <Copy SourceFiles="$(ProjectBin)\Debug\net472/BundledApClient.dll" DestinationFolder="$(Pilo)\UserLibs"/>
+        
+        <Copy SourceFiles="$(ProjectBin)\Debug\net472/BundledApClient.dll" DestinationFolder="$(Museologist)\mod dev\Musepelago\Musepelago\Lib"/>
+        <Copy SourceFiles="$(ProjectBin)\Debug\net472/BundledApClient.dll" DestinationFolder="$(Museologist)\UserLibs"/>
     </Target>
 
     <Target Name="AfterBuildNetStandard2" AfterTargets="Build" Condition="'$(TargetFramework)' == 'netstandard2.0'">

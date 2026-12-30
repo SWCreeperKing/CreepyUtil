@@ -1,4 +1,5 @@
 ﻿using System.Collections.ObjectModel;
+using System.Security.Cryptography;
 using Archipelago.MultiClient.Net;
 using Archipelago.MultiClient.Net.DataPackage;
 using Archipelago.MultiClient.Net.Enums;
@@ -24,6 +25,8 @@ public partial class ApClient : IDisposable
     public TwoWayLookup<long, string> Locations { get; private set; }
     public TwoWayLookup<long, string> Items { get; private set; }
     public TagManager Tags { get; private set; }
+    public ReadOnlyDictionary<string, ReadOnlyCollection<string>> ItemGroups { get; private set; }
+    public ReadOnlyDictionary<string, ReadOnlyCollection<string>> LocationGroups { get; private set; }
 
     public ReadOnlyCollection<long> MissingRawLocations
         => IsConnected ? Session!.Locations.AllMissingLocations : new ReadOnlyCollection<long>([]);
@@ -96,6 +99,14 @@ public partial class ApClient : IDisposable
                     Hints = hints;
                     HintsTrackedEvent?.Invoke(hints, [.. newHints]);
                 }
+            );
+
+            ItemGroups = new ReadOnlyDictionary<string, ReadOnlyCollection<string>>(
+                Session.DataStorage.GetItemNameGroups().ToDictionary(kv => kv.Key, kv => new ReadOnlyCollection<string>(kv.Value))
+            );
+
+            LocationGroups = new ReadOnlyDictionary<string, ReadOnlyCollection<string>>(
+                Session.DataStorage.GetLocationNameGroups().ToDictionary(kv => kv.Key, kv => new ReadOnlyCollection<string>(kv.Value))
             );
 
             try { Hints = Session.Hints.GetHints(); }
